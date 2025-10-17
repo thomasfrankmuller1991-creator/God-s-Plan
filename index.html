@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>God Plan - Kelompok 4, Codingan dibantu oleh Davin (Kelompok 3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#005eff;
+    --light:#d9e6ff;
+    --card-bg: rgba(255,255,255,0.06);
+    --glass: rgba(255,255,255,0.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'Roboto',sans-serif;
+    background:
+      linear-gradient(135deg, rgba(0,0,128,0.07) 25%, transparent 25%) -50px 0,
+      linear-gradient(225deg, rgba(0,0,128,0.07) 25%, transparent 25%) -50px 0,
+      linear-gradient(315deg, rgba(0,0,128,0.07) 25%, transparent 25%),
+      linear-gradient(45deg, rgba(0,0,128,0.07) 25%, transparent 25%);
+    background-size:100px 100px;
+    background-color:var(--primary);
+    color:white;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+
+  .app {
+    width:100%;
+    max-width:1000px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.06));
+    border-radius:18px;
+    padding:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.45);
+    position:relative;
+    overflow:hidden;
+  }
+
+  header{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .brand{
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+  .logo{
+    width:70px;height:70px;border-radius:12px;background:linear-gradient(135deg,#fff1,#ffffff11);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Anton',sans-serif;font-size:20px;color:white;text-shadow:0 2px 6px rgba(0,0,0,0.4);
+    border: 2px solid rgba(255,255,255,0.08);
+  }
+  nav .nav-btn{
+    background:transparent;border:1px solid rgba(255,255,255,0.08);color:white;padding:8px 12px;border-radius:10px;
+    cursor:pointer;margin-left:6px;
+  }
+  .content {
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:12px;
+    align-items:start;
+  }
+
+  /* Page card */
+  .page{
+    display:none;
+    background:var(--card-bg);
+    padding:18px;
+    border-radius:12px;
+    backdrop-filter: blur(6px);
+    min-height:320px;
+  }
+  .page.active{display:block}
+
+  h1.home-title{
+    font-family:'Anton',sans-serif;font-size:48px;margin:6px 0 0 0;letter-spacing:2px;
+    text-transform:uppercase;color:white;text-shadow:3px 4px 12px rgba(0,0,0,0.25);
+  }
+  .sport-line{width:180px;height:6px;background:white;margin:18px auto;border-radius:10px;box-shadow:0 0 12px rgba(255,255,255,0.7)}
+  .subtitle{font-weight:700;color:var(--light);text-align:center;margin-top:8px}
+
+  .controls {display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;justify-content:center;}
+  button.btn{
+    background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border:1px solid rgba(255,255,255,0.1);padding:10px 14px;border-radius:10px;color:white;cursor:pointer;
+  }
+  button.btn.secondary{background:transparent;border:1px dashed rgba(255,255,255,0.08)}
+  .small{padding:6px 8px;font-size:13px}
+
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .card{flex:1;min-width:240px;background:rgba(255,255,255,0.025);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+  label{display:block;font-size:13px;color:var(--light);margin-bottom:6px}
+  input[type="number"], select, input[type="text"]{
+    width:100%;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:white;
+  }
+  .muted{font-size:13px;color:rgba(255,255,255,0.7)}
+  .center{text-align:center}
+
+  /* Heart trace canvas */
+  #heartCanvas{width:100%;height:160px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.05));border-radius:8px;border:1px solid rgba(255,255,255,0.03) }
+
+  /* Step counter */
+  .big{font-size:48px;font-weight:700}
+  .metric{font-size:22px;font-weight:700}
+
+  /* Workout timers */
+  .workout-item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);margin-bottom:8px}
+  .workout-item .meta{flex:1}
+  .workout-controls{display:flex;gap:8px}
+
+  /* Challenge */
+  .challenge-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+
+  footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.02)}
+  .nav-pages{display:flex;gap:6px;align-items:center}
+  .page-dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.08);display:inline-block}
+  .page-dot.active{background:white}
+
+  /* responsive */
+  @media (max-width:600px){
+    .logo{width:52px;height:52px;font-size:16px}
+    h1.home-title{font-size:34px}
+  }
+</style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="God Plan App">
+    <header>
+      <div class="brand">
+        <div class="logo">GP</div>
+        <div>
+          <div style="font-size:14px;color:var(--light);font-weight:700">God Plan</div>
+          <div style="font-size:12px;color:rgba(255,255,255,0.7)">Semangat • Disiplin • Kemenangan</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="nav-btn" id="openMenu">Menu</button>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- PAGE 1: HOME -->
+      <section id="page-1" class="page active" data-page="1">
+        <div class="center">
+          <h1 class="home-title">God Plan</h1>
+          <div class="sport-line"></div>
+          <p class="subtitle">Semangat • Disiplin • Kemenangan</p>
+        </div>
+        <div style="margin-top:18px" class="center muted">
+          <div>Selamat datang di God Plan — pilih halaman menggunakan tombol Next / Back di bawah atau Menu.</div>
+          <div style="margin-top:10px" class="muted">Keterangan: Untuk menghitung kalori, isi berat badan di Halaman Kalori (default 70 kg).</div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: KALORI TRACKER -->
+      <section id="page-2" class="page" data-page="2">
+        <h2>Kalori Tracker</h2>
+        <div class="row" style="margin-top:10px">
+          <div class="card">
+            <label for="weight">Berat badan (kg)</label>
+            <input id="weight" type="number" min="30" max="250" value="70" />
+            <small class="muted">Berat digunakan untuk estimasi kalori (MET * berat * jam)</small>
+          </div>
+
+          <div class="card">
+            <label for="activity">Aktivitas</label>
+            <select id="activity">
+              <option value="running">Running / Sprint</option>
+              <option value="walking">Walking</option>
+              <option value="hiking">Hiking</option>
+              <option value="cycling">Outdoor Cycling</option>
+              <option value="jumping_rope">Jumping Rope</option>
+              <option value="combat">Combat Sports</option>
+            </select>
+            <small class="muted">Pilih aktivitas untuk melihat estimasi kalori per durasi.</small>
+          </div>
+        </div>
+
+        <div style="margin-top:12px" class="row">
+          <div class="card center">
+            <label>Session Timer</label>
+            <div id="sessionTimer" class="metric">00:00:00</div>
+            <div style="margin-top:8px">
+              <button class="btn" id="startSession">Mulai</button>
+              <button class="btn secondary" id="pauseSession">Pause</button>
+              <button class="btn secondary" id="resetSession">Reset</button>
+            </div>
+          </div>
+
+          <div class="card center">
+            <label>Estimasi Kalori</label>
+            <div id="estCalories" class="big">0 kcal</div>
+            <div class="muted" style="margin-top:8px">Perhitungan: MET × berat(kg) × jam</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: WORKOUT TIMERS -->
+      <section id="page-3" class="page" data-page="3">
+        <h2>Workout - Timer & Estimasi Kalori</h2>
+        <p class="muted">Untuk tiap workout: atur durasi, tekan Start. Saat waktu habis, estimasi kalori muncul.</p>
+
+        <div id="workouts" style="margin-top:12px">
+          <!-- JS akan render workout items di sini -->
+        </div>
+
+        <div style="margin-top:10px" class="muted">Tombol "Simulate Finish" hanya untuk demo (langsung menyelesaikan timer).</div>
+        </section>
+
+      <!-- PAGE 4: HEART TRACE -->
+      <section id="page-4" class="page" data-page="4">
+        <h2>Heart Trace (Live)</h2>
+        <p class="muted">Animasi trace denyut jantung. Tekan Increase/Decrease BPM untuk lihat perubahan.</p>
+        <canvas id="heartCanvas" width="900" height="160"></canvas>
+        <div class="controls" style="margin-top:8px;justify-content:center">
+          <button class="btn" id="decBpm">-</button>
+          <div class="card center" style="min-width:140px">
+            <div class="muted">BPM</div>
+            <div id="bpmDisplay" class="metric">72</div>
+          </div>
+          <button class="btn" id="incBpm">+</button>
+        </div>
+      </section>
+
+      <!-- PAGE 5: STEP COUNTER -->
+      <section id="page-5" class="page" data-page="5">
+        <h2>Step Counter</h2>
+        <div class="row" style="align-items:center">
+          <div class="card center">
+            <div class="muted">Langkah</div>
+            <div id="steps" class="big">0</div>
+            <div style="margin-top:10px">
+              <button class="btn" id="startSteps">Start</button>
+              <button class="btn secondary" id="stopSteps">Stop</button>
+              <button class="btn secondary" id="resetSteps">Reset</button>
+            </div>
+            <div class="muted" style="margin-top:8px">Catatan: Sesuai permintaan, default bertambah 1 langkah per detik saat berjalan.</div>
+          </div>
+
+          <div class="card">
+            <label for="stepRate">Langkah per detik</label>
+            <input id="stepRate" type="number" min="0" max="10" value="1" />
+            <small class="muted">Ubah jika mau lebih cepat/melambat (default 1 langkah/detik).</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: CHALLENGE -->
+      <section id="page-6" class="page" data-page="6">
+        <h2>Challenge</h2>
+        <p class="muted">Push up 50x, Sit up 50x, Pull up 25x, Plank 1 menit (atur dan jalankan timer).</p>
+
+        <div style="margin-top:12px">
+          <div class="challenge-row">
+            <div>
+              <div style="font-weight:700">Push Up</div>
+              <div class="muted">Target: <span id="pushTarget">50</span></div>
+            </div>
+            <div>
+              <button class="btn" id="pushInc">+1</button>
+              <button class="btn secondary" id="pushDec">-1</button>
+              <span style="margin-left:8px;font-weight:700" id="pushCount">0</span>
+            </div>
+          </div>
+
+          <div class="challenge-row">
+            <div>
+              <div style="font-weight:700">Sit Up</div>
+              <div class="muted">Target: <span id="sitTarget">50</span></div>
+            </div>
+            <div>
+              <button class="btn" id="sitInc">+1</button>
+              <button class="btn secondary" id="sitDec">-1</button>
+              <span style="margin-left:8px;font-weight:700" id="sitCount">0</span>
+            </div>
+          </div>
+
+          <div class="challenge-row">
+            <div>
+              <div style="font-weight:700">Pull Up</div>
+              <div class="muted">Target: <span id="pullTarget">25</span></div>
+            </div>
+            <div>
+              <button class="btn" id="pullInc">+1</button>
+              <button class="btn secondary" id="pullDec">-1</button>
+              <span style="margin-left:8px;font-weight:700" id="pullCount">0</span>
+            </div>
+          </div>
+
+          <div style="margin-top:10px" class="card center">
+            <div class="muted">Plank</div>
+            <div id="plankTimer" class="metric">00:00</div>
+            <div style="margin-top:8px">
+              <button class="btn" id="startPlank">Start 1 menit</button>
+              <button class="btn secondary" id="stopPlank">Stop</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+    <footer>
+      <div class="nav-pages">
+        <button class="btn small" id="prevPage">&larr; Back</button>
+        <div style="display:flex;gap:6px;margin:0 8px">
+          <span class="page-dot active" data-dot="1"></span>
+          <span class="page-dot" data-dot="2"></span>
+          <span class="page-dot" data-dot="3"></span>
+          <span class="page-dot" data-dot="4"></span>
+          <span class="page-dot" data-dot="5"></span>
+          <span class="page-dot" data-dot="6"></span>
+        </div>
+        <button class="btn small" id="nextPage">Next &rarr;</button>
+      </div>
+
+      <div class="center muted">God Plan • Web — Single File</div>
+    </footer>
+  </div>
+
+<script>
+/*
+  Single-file God Plan app
+  Features implemented:
+  - Multi "pages" in single HTML (show/hide)
+  - Kalori tracker (session timer + estimation by MET)
+  - Workout timers for multiple activities with MET-based calorie estimate on finish
+  - Heart trace canvas animation with BPM control
+  - Step counter (default +1 per second) with adjustable rate
+  - Challenge counters (push/sit/pull) + plank timer (1 minute)
+*/
+
+/* ---------- Page navigation ---------- */
+const pages = [...document.querySelectorAll('.page')];
+let currentPage = 1;
+function showPage(n){
+  pages.forEach(p=>p.classList.toggle('active', Number(p.dataset.page)===n));
+  document.querySelectorAll('.page-dot').forEach(dot=>{
+    dot.classList.toggle('active', Number(dot.dataset.dot)===n);
+  });
+  currentPage = n;
+}
+document.getElementById('nextPage').addEventListener('click', ()=> showPage(Math.min(6,currentPage+1)));
+document.getElementById('prevPage').addEventListener('click', ()=> showPage(Math.max(1,currentPage-1)));
+document.querySelectorAll('.page-dot').forEach(dot=>{
+  dot.addEventListener('click', ()=> showPage(Number(dot.dataset.dot)));
+});
+
+/* ---------- PAGE 2: Kalori Tracker (session) ---------- */
+
+/* MET reference values (approx):
+   running/sprint ~ 11.5
+   walking ~ 3.5
+   hiking ~ 6.0
+   cycling outdoor (moderate) ~ 8.0
+   jumping rope ~ 12.3
+   combat sports ~ 10.0
+*/
+const MET = {
+  running:11.5,
+  walking:3.5,
+  hiking:6.0,
+  cycling:8.0,
+  jumping_rope:12.3,
+  combat:10.0
+};
+
+let sessionSeconds = 0;
+let sessionInterval = null;
+const sessionTimerEl = document.getElementById('sessionTimer');
+const estCaloriesEl = document.getElementById('estCalories');
+const weightInput = document.getElementById('weight');
+const activitySelect = document.getElementById('activity');
+
+function formatHMS(s){
+  const h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sec = s%60;
+  return [h,m,sec].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function updateSessionDisplay(){
+  sessionTimerEl.textContent = formatHMS(sessionSeconds);
+  const hours = sessionSeconds/3600;
+  const met = MET[activitySelect.value] || 1;
+  const weight = Number(weightInput.value) || 70;
+  const kcal = Math.round(met * weight * hours);
+  estCaloriesEl.textContent = `${kcal} kcal`;
+}
+
+document.getElementById('startSession').addEventListener('click', ()=>{
+  if(sessionInterval) return;
+  sessionInterval = setInterval(()=>{ sessionSeconds++; updateSessionDisplay(); }, 1000);
+});
+document.getElementById('pauseSession').addEventListener('click', ()=>{
+  clearInterval(sessionInterval); sessionInterval = null;
+});
+document.getElementById('resetSession').addEventListener('click', ()=>{
+  clearInterval(sessionInterval); sessionInterval = null; sessionSeconds=0; updateSessionDisplay();
+});
+activitySelect.addEventListener('change', updateSessionDisplay);
+weightInput.addEventListener('change', updateSessionDisplay);
+updateSessionDisplay();
+
+/* ---------- PAGE 3: Workouts (timers per activity) ---------- */
+const workoutsData = [
+  {id:'w-run', name:'Sprint / Running', key:'running', defaultSec:60},
+  {id:'w-walk', name:'Walking', key:'walking', defaultSec:300},
+  {id:'w-hike', name:'Hiking', key:'hiking', defaultSec:900},
+  {id:'w-cycle', name:'Outdoor Cycling', key:'cycling', defaultSec:600},
+  {id:'w-jump', name:'Jumping Rope', key:'jumping_rope', defaultSec:180},
+  {id:'w-combat', name:'Combat Sports', key:'combat', defaultSec:600},
+];
+
+const workoutsContainer = document.getElementById('workouts');
+const userWeight = () => Number(document.getElementById('weight').value) || 70;
+
+workoutsData.forEach(w=>{
+  const el = document.createElement('div');
+  el.className = 'workout-item';
+  el.id = w.id;
+
+  el.innerHTML = `
+    <div class="meta">
+      <div style="font-weight:700">${w.name}</div>
+      <div class="muted">Durasi (det): <input type="number" class="work-dur" value="${w.defaultSec}" min="5" style="width:100px"/></div>
+      <div class="muted small" style="margin-top:6px">Status: <span class="status">Idle</span> • Est Kalori (on finish): <span class="kcal">-</span></div>
+    </div>
+    <div class="workout-controls">
+      <button class="btn start">Start</button>
+      <button class="btn secondary stop">Stop</button>
+      <button class="btn secondary finish">Simulate Finish</button>
+    </div>
+  `;
+
+  workoutsContainer.appendChild(el);
+
+  // state
+  let secLeft = Number(w.defaultSec);
+  let interval = null;
+
+  const statusEl = el.querySelector('.status');
+  const kcalEl = el.querySelector('.kcal');
+  const durInput = el.querySelector('.work-dur');
+  function updateStatus(){
+    statusEl.textContent = interval ? `Running (${secLeft}s)` : 'Idle';
+  }
+
+  function estimateCalForDur(d){
+    const hours = d/3600;
+    const kcal = Math.round((MET[w.key] || 1) * userWeight() * hours);
+    return kcal;
+  }
+
+  // start
+  el.querySelector('.start').addEventListener('click', ()=>{
+    clearInterval(interval);
+    secLeft = Number(durInput.value) || w.defaultSec;
+    interval = setInterval(()=>{
+      secLeft--;
+      updateStatus();
+      if(secLeft<=0){
+        clearInterval(interval); interval=null;
+        statusEl.textContent = 'Finished';
+        const kcal = estimateCalForDur(Number(durInput.value));
+        kcalEl.textContent = `${kcal} kcal`;
+        // small visual cue
+        el.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:350});
+      }
+    },1000);
+    updateStatus();
+    kcalEl.textContent = '-';
+  });
+
+  // stop
+  el.querySelector('.stop').addEventListener('click', ()=>{
+    clearInterval(interval); interval=null;
+    statusEl.textContent = 'Stopped';
+  });
+
+  // simulate finish
+  el.querySelector('.finish').addEventListener('click', ()=>{
+    clearInterval(interval); interval=null;
+    statusEl.textContent = 'Finished';
+    const kcal = estimateCalForDur(Number(durInput.value));
+    kcalEl.textContent = `${kcal} kcal`;
+  });
+
+  // update estimate when duration changes
+  durInput.addEventListener('change', ()=>{
+    const kcal = estimateCalForDur(Number(durInput.value));
+    kcalEl.textContent = `${kcal} kcal (est)`;
+  });
+
+  // initial estimate
+  kcalEl.textContent = `${estimateCalForDur(Number(durInput.value))} kcal (est)`;
+});
+
+/* ---------- PAGE 4: Heart trace canvas ---------- */
+const canvas = document.getElementById('heartCanvas');
+const ctx = canvas.getContext('2d');
+let bpm = 72;
+const bpmDisplay = document.getElementById('bpmDisplay');
+document.getElementById('incBpm').addEventListener('click', ()=> { bpm = Math.min(180, bpm+4); bpmDisplay.textContent=bpm; });
+document.getElementById('decBpm').addEventListener('click', ()=> { bpm = Math.max(30, bpm-4); bpmDisplay.textContent=bpm; });
+
+let heartX = 0;
+const W = canvas.width;
+const H = canvas.height;
+canvas.width = canvas.clientWidth * devicePixelRatio;
+canvas.height = canvas.clientHeight * devicePixelRatio;
+ctx.scale(devicePixelRatio, devicePixelRatio);
+
+function clearCanvas(){
+  ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+  // background grid subtle
+  ctx.fillStyle = 'rgba(255,255,255,0.01)';
+  ctx.fillRect(0,0,canvas.clientWidth,canvas.clientHeight);
+}
+
+function drawHeartbeat(){
+  // basic moving waveform + occasional spike for "beat"
+  clearCanvas();
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+
+  // draw baseline
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  ctx.moveTo(0,height/2);
+  ctx.lineTo(width,height/2);
+  ctx.stroke();
+
+  // waveform sampling
+  const timeNow = performance.now()/1000;
+  const phase = timeNow * (bpm/60) * Math.PI * 2;
+  ctx.beginPath();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'white';
+  let x = 0;
+  const speed = 120; // pixels per second baseline
+  const offset = (timeNow * speed) % width;
+
+  for(let i=0;i<width;i++){
+    // a smooth wave plus occasional spike
+    const t = (i/width)*6*Math.PI + phase;
+    let y = Math.sin(t) * 12; // base wiggle
+    // produce spikes at beat positions
+    const beatPhase = (i+offset) % Math.max(1,(width/(bpm/60))) ;
+    // we'll create bright spikes periodically based on phase
+    const spike = Math.exp(-Math.pow((Math.sin((i+offset)/20 + phase*0.5))*2,2)) * 60 * (Math.abs(Math.sin(phase*2))>0.3?1:0);
+    const py = height/2 - (y + spike);
+    if(i===0) ctx.moveTo(i,py);
+    else ctx.lineTo(i,py);
+  }
+  ctx.stroke();
+
+  // little heart icon pulsing
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  const heartSize = 14 + Math.sin(timeNow*3) * 3;
+  const heartXpos = width - 60;
+  const heartYpos = 30;
+  ctx.fillStyle = 'rgba(255,30,60,0.95)';
+  drawHeartIcon(ctx, heartXpos, heartYpos, heartSize);
+  ctx.restore();
+  requestAnimationFrame(drawHeartbeat);
+}
+function drawHeartIcon(ctx,x,y,size){
+  ctx.beginPath();
+  const topCurveHeight = size * 0.3;
+  ctx.moveTo(x, y + topCurveHeight);
+  ctx.bezierCurveTo(
+    x, y,
+    x - size / 2, y,
+    x - size / 2, y + topCurveHeight
+  );
+  ctx.bezierCurveTo(
+    x - size / 2, y + (size + topCurveHeight) / 2,
+    x, y + (size + topCurveHeight) / 1.2,
+    x, y + size
+  );
+  ctx.bezierCurveTo(
+    x, y + (size + topCurveHeight) / 1.2,
+    x + size / 2, y + (size + topCurveHeight) / 2,
+    x + size / 2, y + topCurveHeight
+  );
+  ctx.bezierCurveTo(
+    x + size / 2, y,
+    x, y,
+    x, y + topCurveHeight
+  );
+  ctx.fill();
+}
+requestAnimationFrame(drawHeartbeat);
+
+/* ---------- PAGE 5: Step Counter ---------- */
+let steps = 0;
+let stepInterval = null;
+const stepsEl = document.getElementById('steps');
+const stepRateInput = document.getElementById('stepRate');
+
+function updateStepsDisplay(){ stepsEl.textContent = steps; }
+
+document.getElementById('startSteps').addEventListener('click', ()=>{
+  if(stepInterval) return;
+  const rate = Math.max(0, Number(stepRateInput.value) || 1);
+  stepInterval = setInterval(()=>{ steps += rate; updateStepsDisplay(); }, 1000);
+});
+document.getElementById('stopSteps').addEventListener('click', ()=>{ clearInterval(stepInterval); stepInterval=null; });
+document.getElementById('resetSteps').addEventListener('click', ()=>{ clearInterval(stepInterval); stepInterval=null; steps=0; updateStepsDisplay(); });
+
+/* ---------- PAGE 6: Challenge ---------- */
+let pushCount = 0, sitCount = 0, pullCount = 0;
+const pushCountEl = document.getElementById('pushCount');
+const sitCountEl = document.getElementById('sitCount');
+const pullCountEl = document.getElementById('pullCount');
+
+function refreshChallengeUI(){
+  pushCountEl.textContent = pushCount;
+  sitCountEl.textContent = sitCount;
+  pullCountEl.textContent = pullCount;
+}
+document.getElementById('pushInc').addEventListener('click', ()=>{ pushCount++; refreshChallengeUI(); });
+document.getElementById('pushDec').addEventListener('click', ()=>{ pushCount = Math.max(0,pushCount-1); refreshChallengeUI(); });
+document.getElementById('sitInc').addEventListener('click', ()=>{ sitCount++; refreshChallengeUI(); });
+document.getElementById('sitDec').addEventListener('click', ()=>{ sitCount = Math.max(0,sitCount-1); refreshChallengeUI(); });
+document.getElementById('pullInc').addEventListener('click', ()=>{ pullCount++; refreshChallengeUI(); });
+document.getElementById('pullDec').addEventListener('click', ()=>{ pullCount = Math.max(0,pullCount-1); refreshChallengeUI(); });
+
+/* Plank timer */
+let plankInterval = null;
+let plankSeconds = 60;
+const plankTimerEl = document.getElementById('plankTimer');
+function formatMS(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return [m,sec].map(n=>String(n).padStart(2,'0')).join(':');
+}
+plankTimerEl.textContent = formatMS(plankSeconds);
+document.getElementById('startPlank').addEventListener('click', ()=>{
+  clearInterval(plankInterval);
+  plankSeconds = 60;
+  plankTimerEl.textContent = formatMS(plankSeconds);
+  plankInterval = setInterval(()=>{
+    plankSeconds--;
+    plankTimerEl.textContent = formatMS(plankSeconds);
+    if(plankSeconds<=0){ clearInterval(plankInterval); plankInterval=null; alert('Plank complete! Good job 💪'); }
+  },1000);
+});
+document.getElementById('stopPlank').addEventListener('click', ()=>{ clearInterval(plankInterval); plankInterval=null; });
+
+/* ---------- small UX: Menu to jump pages ---------- */
+document.getElementById('openMenu').addEventListener('click', ()=>{
+  const choice = prompt('Buka halaman (1..6). 1 Home, 2 Kalori, 3 Workout, 4 Heart, 5 Steps, 6 Challenge', String(currentPage));
+  const n = Number(choice);
+  if(n>=1 && n<=6) showPage(n);
+});
+
+/* ---------- Accessibility: keyboard left/right ---------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='ArrowRight') showPage(Math.min(6,currentPage+1));
+  if(e.key==='ArrowLeft') showPage(Math.max(1,currentPage-1));
+});
+
+/* ---------- initial small setups ---------- */
+updateStepsDisplay();
+refreshChallengeUI();
+
+/* ---------- Notes & tips shown in console ---------- */
+console.log('God Plan loaded — single-file. Tips:\n- Isi berat badan di Halaman 2 untuk estimasi kalori.\n- Halaman 3 memiliki estimasi per workout berdasarkan MET.\n- Step counter default 1 langkah/detik (bisa diubah).');
+
+</script>
+</body>
+</html>
